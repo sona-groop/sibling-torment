@@ -1,9 +1,9 @@
 #!/bin/sh
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Carol and Josh (jhdrummer3).
-# Starts Tormentt from this folder (the Linux download from GitHub).
+# Starts Sibling Torment from this folder (the Linux download from GitHub).
 # If something it needs is missing, it first runs scripts/build-linux.sh, which
-# installs what is needed, adds the AI voice engine for the characters, and adds Tormentt to the menu.
+# installs what is needed, adds the AI voice engine for the characters, and adds Sibling Torment to the menu.
 HERE=$(cd "$(dirname "$0")" && pwd)
 ready() {
   command -v gjs >/dev/null 2>&1 &&
@@ -12,12 +12,12 @@ ready() {
 if ready; then exec gjs "$HERE/linux/main.js" "$@"; fi
 if [ -z "${SONA_STARTER_RAN:-}" ]; then
   SONA_STARTER_RAN=1; export SONA_STARTER_RAN
-  echo "Tormentt needs a few things first. Running the Linux installer."
+  echo "Sibling Torment needs a few things first. Running the Linux installer."
   bash "$HERE/scripts/build-linux.sh" || exit 1
-  for c in "$HOME/.local/bin/tormentt" "$HOME/.nix-profile/bin/tormentt"; do
+  for c in "$HOME/.local/bin/sibling-torment" "$HOME/.nix-profile/bin/sibling-torment"; do
     [ -x "$c" ] && exec "$c" "$@"
   done
   ready && exec gjs "$HERE/linux/main.js" "$@"
 fi
-echo "Tormentt could not start. Run: bash \"$HERE/scripts/build-linux.sh\"" >&2
+echo "Sibling Torment could not start. Run: bash \"$HERE/scripts/build-linux.sh\"" >&2
 exit 1

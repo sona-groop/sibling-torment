@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tormentt for Windows and Android (and a web browser, with the browser's voices).
+// Sibling Torment for Windows and Android (and a web browser, with the browser's voices).
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 // The game, the sounds and the pictures are the same files the Linux app uses. This file only
 // draws the pages that game.js describes, plays the sounds, and speaks.
 "use strict";
 const $ = id => document.getElementById(id);
-const KEY = "tormentt";
+const KEY = "sibling-torment";
 
 // ---- The host: Windows (Electron) or Android give us the AI voices -------------------------------------------
 const host = (() => {
@@ -21,7 +21,7 @@ const host = (() => {
 })();
 const WINDOWS = host.platform === "windows", ANDROID = host.platform === "android", TEST = !!host.test;
 let stored = null, firstRun = true;
-try { stored = JSON.parse(localStorage.getItem(KEY)); firstRun = !stored; } catch (e) { stored = null; }
+try { stored = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem("tormentt")); firstRun = !stored; } catch (e) { stored = null; }
 const plat = { name: host.platform, piper: WINDOWS, canQuit: WINDOWS, phoneVoices: [] };
 const G = TM.newGame(stored, plat), S = G.S;
 if (firstRun) S.speech = !host.screenReader();
@@ -196,7 +196,19 @@ window.appSelfTest = async () => {
   const click = re => { const b = [...document.querySelectorAll("main button")].find(x => re.test(x.textContent)); must(b, "button " + re); b.click(); };
   click(/Make a new player/); document.querySelector('[data-entry="name"]').value = "Test Kid"; click(/Start playing/);
   must(G.P && G.P.name === "Test Kid", "player made"); await shot("t1-home");
-  click(/Play level 1/); must(G.page.id === "room", "in a room"); await shot("t2-room");
+  must(![...document.querySelectorAll("main button")].some(x => /^1\. Play mission/.test(x.textContent)), "levels are locked before the license");
+  G.P.lessons.twins = G.P.lessons.twins || {}; for (let i = 0; i < 60; i++) G.P.lessons.twins[i] = 1;
+  act("lessons"); click(/^9\. The Tormenting Sibling Exam/);
+  let last0 = 0;
+  for (let i = 0; i < 6000 && G.live; i++) { const L = G.live, s = L.strike;
+    if (L.phase === "sneak") { if (L.creak) run(TM.key(G, L.creak < 0 ? "right" : "left")); else if (L.cover && L.coverEnd - L.t > 0.15 && L.t - last0 > 0.3) { last0 = L.t; run(TM.key(G, "up")); } }
+    if (s && !s.done && L.phase === "strike") { if (s.style === "timing" && s.t - s.wait >= s.T) run(TM.key(G, "space")); if (s.style === "tap" && s.go) run(TM.key(G, "space")); if (s.style === "aim" && s.cue && s.t - s.cue.at > 0.1) run(TM.key(G, s.cue.dir < 0 ? "left" : s.cue.dir > 0 ? "right" : "up")); if (s.style === "hold") { if (!s.holding) run(TM.key(G, "space")); else if (s.t - s.h0 >= s.fill) run(TM.key(G, "spaceUp")); } }
+    await wait(20); }
+  await wait(1200);
+  for (let r = 0; r < 12 && G.page.id === "quiz"; r++) { const c = G.quiz.cur; click(new RegExp("^" + ((c.kind === "tease" ? c.opts.findIndex(o => o[0] === "good") : (c.r.ok ? 0 : 1)) + 1) + "\\. ")); }
+  must(G.P.license.twins, "passed the exam"); await shot("t1b-license");
+  click(/^Home: start tormenting/);
+  click(/^1\. Play mission 1/); must(G.page.id === "room", "in a room"); await shot("t2-room");
   const lv = G.P.lv;
   for (const r of TMD.ROOMS) for (let i = 0; i < r.spots.length; i++) if (r.spots[i].items.indexOf("feather") >= 0 && !G.P.bag.feather) { act("go:" + r.id); act("search:" + i); }
   must(G.P.bag.feather > 0, "found a feather");
@@ -209,9 +221,6 @@ window.appSelfTest = async () => {
     await wait(20);
   }
   await wait(1500); must(G.page.id === "complete", "level 1 complete: " + G.page.id); await shot("t4-complete");
-  act("home"); click(/^9\. Lessons/); click(/^4\. Quick fingers/); must(G.live, "a live lesson"); await wait(300); await shot("t5-lesson");
-  for (let i = 0; i < 3000 && G.live; i++) { const L = G.live; if (L.strike && L.phase === "strike" && L.strike.go) run(TM.key(G, "space")); await wait(20); }
-  await wait(1200); must(G.page.id === "lessondone" && G.P.lessons.twins[3] >= 0.6, "passed a lesson: " + G.page.id);
   act("home"); click(/^0\. The Media Center/); click(/^1\. The jukebox/); click(/Christmas tune/); await shot("t6-media");
   for (const a of ["home", "chapters", "daily", "bag", "family", "help", "settings", "home"]) act(a);
   must(localStorage.getItem(KEY), "saved");

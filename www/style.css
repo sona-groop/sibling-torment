@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
-/* Tormentt. Copyright (C) 2026 Carol and Josh (jhdrummer3). */
+/* Sibling Torment. Copyright (C) 2026 Carol and Josh (jhdrummer3). */
 :root { --bg: #f6f3fb; --fg: #1d1530; --card: #fff; --line: #6d28d9; --focus: #efe7fd; --ring: #1d4ed8; --soft: #4a3f5a; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

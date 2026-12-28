@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Tormentt. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+# Sibling Torment. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 # Runs the Linux game's self-test on a hidden screen (Xvfb), with its own home, config and
 # runtime folders and its own D-Bus session. It never touches the real desktop, screen reader
 # or accessibility bus. With BP_TEST_AUDIO=1 and BP_PIPER set, the real announcer voices speak,
@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 T=$(mktemp -d /tmp/tm-test.XXXXXX)
 trap 'kill ${XPID:-} 2>/dev/null || true; rm -rf "$T"' EXIT
 mkdir -p "$T/home" "$T/run" "$T/config" "$T/data" "$T/cache"; chmod 700 "$T/run"
-[ -n "${BP_VOICE_CACHE:-}" ] && mkdir -p "$T/data/tormentt" && cp -r "$BP_VOICE_CACHE" "$T/data/tormentt/voices"
+[ -n "${BP_VOICE_CACHE:-}" ] && mkdir -p "$T/data/sibling-torment" && cp -r "$BP_VOICE_CACHE" "$T/data/sibling-torment/voices"
 exec 3>"$T/displayno"
 Xvfb -displayfd 3 -screen 0 1280x1024x24 -nolisten tcp >/dev/null 2>&1 &
 XPID=$!
@@ -22,4 +22,4 @@ env -i PATH="$PATH" GI_TYPELIB_PATH="${GI_TYPELIB_PATH:-}" XDG_DATA_DIRS="${XDG_
   HOME="$T/home" XDG_RUNTIME_DIR="$T/run" XDG_CONFIG_HOME="$T/config" XDG_DATA_HOME="$T/data" XDG_CACHE_HOME="$T/cache" \
   DISPLAY="$D" NO_AT_BRIDGE=1 "$QUIET=1" BP_SELFTEST=1 BP_SHOTS="${BP_SHOTS:-}" BP_PIPER="${BP_PIPER:-}" BP_KEEP_WAV="${BP_KEEP_WAV:-}" BP_SELFTEST_CALLS="${BP_SELFTEST_CALLS:-}" \
   dbus-run-session -- timeout 900 gjs linux/main.js 2>&1 | grep -E 'SELFTEST|fell back|Error' | grep -v Gtk-WARNING | head -20
-echo "Sound files made: $(ls "$T/cache/tormentt/sounds-"* 2>/dev/null | wc -l)"
+echo "Sound files made: $(ls "$T/cache/sibling-torment/sounds-"* 2>/dev/null | wc -l)"

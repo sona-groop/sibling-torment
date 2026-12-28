@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Sibling Torment
+Comment=Twin sisters and their blind big brother prank each other in a giant mansion. An accessible audio game with 2000 missions, lessons, robots and an elevator.
+Exec=sibling-torment
+Icon=org.sona.SiblingTorment
+Terminal=false
+Categories=Game;ActionGame;
+Keywords=prank;pranks;siblings;family;mansion;audio game;accessible;blind;

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tormentt: every sound is made here, uncompressed, at 48,000 samples a second in 24-bit
+// Sibling Torment: every sound is made here, uncompressed, at 48,000 samples a second in 24-bit
 // stereo. The Linux app saves them as WAV files; Windows and Android play them with Web Audio.
 // Nothing is squeezed into MP3 or OGG. Every sound and tune is original.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-function TormenttSounds() {
+function SiblingTormentSounds() {
 var RATE = 48000, PI2 = Math.PI * 2;
 function buf(sec) { var n = Math.max(1, Math.ceil(sec * RATE)); return { l: new Float32Array(n), r: new Float32Array(n) }; }
 var seed = 1;
@@ -240,18 +240,39 @@ var TUNES = {
 var MAKERS = {};
 [AMB, TOOLS, GAME, TUNES].forEach(function (g) { for (var k in g) MAKERS[k] = g[k]; });
 MAKERS.snore = snore; MAKERS.piano = pianoPhrase; MAKERS.violin = violinPractice; MAKERS.tv = tv; MAKERS.sizzle = sizzle; MAKERS.typing = function () { return typing(true); };
-// Samual's audio game: blips panned all around and a little tune. The twins' dance game: a beat and stomps.
+// Samuel's audio game: blips panned all around and a little tune. The twins' dance game: a beat and stomps.
 MAKERS.videogame = function () { var b = buf(2.3), t2 = tune([[72, 0.5], [76, 0.5], [79, 0.5], [76, 0.5], [77, 1], [74, 1]], 240, "square", 0.6, 0.2); b = mix(b, t2, 0.5, 0); for (var k = 0; k < 9; k++) { var f = 600 + rnd() * 900, p = Math.sin(k * 1.7); tone(b, k * 0.24, 0.08, f, 0.25, p, { to: f * 1.5, wave: "square", attack: 0.002, release: 0.02 }); } tone(b, 2.0, 0.2, 1200, 0.2, 0, { to: 2400, wave: "tri" }); return b; };
 MAKERS.dancegame = function () { var b = buf(2.3), t2 = tune([[64, 0.5], [67, 0.5], [71, 0.5], [67, 0.5], [64, 0.5], [67, 0.5], [72, 1]], 220, "square", 0.5, 0.2); b = mix(b, t2, 0.45, 0); for (var k = 0; k < 8; k++) { thump(b, k * 0.27, 60, 25, 0.6, 0, 0.3); if (k % 2) footstep(b, k * 0.27 + 0.13, "wood", 0.6, k % 4 === 1 ? -0.4 : 0.4); } giggle(b, 1.8, 440, 0.25, 0.2, 2); return b; };
+// Animal friends, and the new tools.
+MAKERS.bark = function () { var b = buf(1.0); [0, 0.3].forEach(function (t) { burst(b, t, 0.03, 1500, 1, 0.3, 0); voice(b, t + 0.01, 0.14, 420, [700, 1300, 2600], 0.9, 0, { to: 300, breath: 0.4, attack: 0.005, release: 0.03 }); }); return b; };
+MAKERS.meow = function () { var b = buf(1.0); voice(b, 0, 0.7, 520, "i", 0.6, 0.1, { to: 700, breath: 0.2, attack: 0.05 }); voice(b, 0.35, 0.4, 700, "u", 0.5, 0.1, { to: 450, breath: 0.2 }); return b; };
+MAKERS.parrot = function () { var b = buf(1.8); voice(b, 0, 0.25, 900, "a", 0.6, 0.2, { to: 1300, breath: 0.6, flutter: 40 }); babble(b, 0.35, 1.2, 520, 0.5, 0.2, true); voice(b, 1.55, 0.2, 1100, "a", 0.5, 0.2, { to: 800, breath: 0.6 }); return b; };
+MAKERS.ribbit = function () { var b = buf(0.9); [0, 0.4].forEach(function (t) { voice(b, t, 0.22, 180, "i", 0.7, -0.1, { to: 120, flutter: 55, breath: 0.1 }); }); return b; };
+MAKERS.honk = function () { var b = buf(1.3); [0, 0.45].forEach(function (t) { voice(b, t, 0.35, 330, [600, 1500, 2800], 0.9, 0.2, { to: 300, flutter: 22, breath: 0.3, attack: 0.01 }); }); return b; };
+MAKERS.hamster = function () { var b = buf(1.4); for (var k = 0; k < 16; k++) click(b, k * 0.07, 2200, 0.15, -0.5 + k / 16, 0.01); thump(b, 1.15, 160, 40, 0.4, 0.5, 0.3); squeaks(b, 0.3, 3); return b; };
+MAKERS.quack = function () { var b = buf(1.3); for (var k = 0; k < 4; k++) tone(b, k * 0.28 + rnd() * 0.05, 0.16, 1800 + rnd() * 400, 0.35, rnd() - 0.5, { to: 1300, vib: 0.06, vibRate: 35 }); return b; };
+MAKERS.splat = function () { var b = buf(0.9), lp = lowpass(900); for (var i = 0; i < at(0.5); i++) { var t = i / RATE; put(b, i, lp(noise()) * Math.min(1, t * 200) * Math.exp(-t * 7) * 2.4, 0); } thump(b, 0, 90, 22, 0.6, 0, 0.6); return b; };
+MAKERS.balloonpop = function () { var b = buf(1.0); burst(b, 0, 0.08, 2500, 0.5, 1.4, 0, function (x) { return Math.exp(-x * 10); }); burst(b, 0.05, 0.6, 900, 0.6, 0.5, 0, function (x) { return Math.exp(-x * 4); }); return b; };
+MAKERS.bubblewrap = function () { var b = buf(1.4); for (var k = 0; k < 18; k++) { var t = k * 0.07 + rnd() * 0.03; burst(b, t, 0.02, 2000 + rnd() * 1500, 0.8, 0.6, rnd() - 0.5, function (x) { return Math.exp(-x * 8); }); } return b; };
+// The front door and the robots.
+MAKERS.doorbell = function () { var b = buf(2.0); bell(b, 0, mtof(76), 0.5, 0, 1.2); bell(b, 0.45, mtof(72), 0.5, 0, 1.5); return b; };
+MAKERS.robot = function () { var b = buf(1.2); tone(b, 0, 0.35, 300, 0.25, 0, { to: 600, wave: "saw" }); for (var k = 0; k < 4; k++) tone(b, 0.4 + k * 0.12, 0.08, 900 + k * 300, 0.25, 0, { wave: "square" }); tone(b, 0.9, 0.25, 600, 0.2, 0, { to: 250, wave: "saw" }); return b; };
+MAKERS.cash = function () { var b = buf(1.2); click(b, 0, 2500, 0.5, 0, 0.02); bell(b, 0.05, 2637, 0.4, 0, 0.8); for (var k = 0; k < 4; k++) glass(b, 0.25 + k * 0.07, 3600 + rnd() * 800, 0.15, rnd() - 0.5); return b; };
+// The talking elevator.
+MAKERS.elevator_doors = function () { var b = buf(1.2); sweep(b, 0, 0.9, 300, 700, 2, 0.4, 0); thump(b, 0.95, 120, 40, 0.4, 0, 0.4); return b; };
+MAKERS.elevator_hum = function () { var b = buf(2.2); for (var i = 0; i < b.l.length; i++) { var t = i / RATE, e = Math.min(1, t / 0.4) * Math.min(1, (2.2 - t) / 0.4); put(b, i, (Math.sin(PI2 * 90 * t) * 0.3 + Math.sin(PI2 * 180 * t) * 0.1) * e, 0); } roomTone(b, 0.08, 300); return b; };
+// Night: crickets outside, a ticking clock, and a sleeping house.
+AMB.amb_night = function () { var b = buf(10); roomTone(b, 0.1, 160); chirps(b, 0, 9.8, 0.035); for (var t = 0; t < 10; t += 1) click(b, t, 3200, 0.12, -0.5, 0.01); return loopify(b, 1); };
+MAKERS.amb_night = AMB.amb_night;
 MAKERS.pages = pages; MAKERS.swing = swing; MAKERS.clink_eat = clinkMunch; MAKERS.bubble = GAME.bubble; MAKERS.headphones = headphones; MAKERS.chatter = chatter;
 var SOUND_NAMES = Object.keys(MAKERS);
-var LEVEL = { amb_media: 0.22, videogame: 0.65, dancegame: 0.7, click: 0.3, tiptoe: 0.25, tiptoe_sam: 0.22, amb_porch: 0.25, amb_fire: 0.3, amb_clock: 0.25, amb_fridge: 0.22, amb_quiet: 0.1, amb_house: 0.12, amb_drip: 0.25, amb_lab: 0.28,
+var LEVEL = { amb_night: 0.2, elevator_hum: 0.45, amb_media: 0.22, videogame: 0.65, dancegame: 0.7, click: 0.3, tiptoe: 0.25, tiptoe_sam: 0.22, amb_porch: 0.25, amb_fire: 0.3, amb_clock: 0.25, amb_fridge: 0.22, amb_quiet: 0.1, amb_house: 0.12, amb_drip: 0.25, amb_lab: 0.28,
   beep: 0.7, beep_mid: 0.7, ding: 0.75, creak_warn: 0.6, look: 0.75, snore: 0.75, pages: 0.6, swing: 0.65, typing: 0.65, headphones: 0.55, chatter: 0.7, tv: 0.7, sizzle: 0.6 };
 var GUIDE = { creak_warn: "a quiet creak on one side: a squeaky floorboard ahead, step around it the other way", creak: "a loud creak: you stepped on the squeaky board",
   look: "a chair creaks and someone says hm: your sisters are looking around, freeze", heartbeat: "they are getting suspicious", ding: "now: let go, or press Space",
   go: "start tapping", bell_end: "time's up", beep: "a beep on the left or right: press that arrow", beep_mid: "a high beep in the middle: press Up arrow",
-  found: "you found something", idea: "you got an idea for a lab recipe", caught: "you got caught", door: "a door", stairs: "the stairs", cane_wood: "Samual's cane, tapping as he walks",
-  snore: "snoring: move now, while it's loud", piano: "Samual's piano", fizzle: "a lab mix went wrong", lab_success: "a lab creation worked" };
+  found: "you found something", idea: "you got an idea for a lab recipe", caught: "you got caught", door: "a door", stairs: "the stairs", cane_wood: "Samuel's cane, tapping as he walks",
+  snore: "snoring: move now, while it's loud", piano: "Samuel's piano", fizzle: "a lab mix went wrong", lab_success: "a lab creation worked" };
 function normalize(b, peak) { var m = 0; for (var i = 0; i < b.l.length; i++) m = Math.max(m, Math.abs(b.l[i]), Math.abs(b.r[i])); if (m > 0) { var k = peak / m; for (var j = 0; j < b.l.length; j++) { b.l[j] *= k; b.r[j] *= k; } } return b; }
 function make(name) { seed = 12345 + name.length * 977 + name.charCodeAt(0) * 31; var b = (MAKERS[name] || MAKERS.click)(); return normalize(b, LEVEL[name] || 0.8); }
 function windTone(pos) { var b = buf(0.08), f = 330 * Math.pow(2, pos * 2); for (var i = 0; i < b.l.length; i++) { var t = i / RATE; put(b, i, Math.sin(PI2 * f * t) * Math.min(1, t / 0.005) * Math.min(1, (0.08 - t) * 60) * 0.3, 0); } return b; }
@@ -266,5 +287,5 @@ function wavBytes(b) {
 var LOOPS = Object.keys(AMB);
 return { RATE: RATE, SOUND_NAMES: SOUND_NAMES, LOOPS: LOOPS, GUIDE: GUIDE, make: make, windTone: windTone, wavBytes: wavBytes };
 }
-var TS = TormenttSounds();
+var TS = SiblingTormentSounds();
 if (typeof module !== "undefined") module.exports = TS;

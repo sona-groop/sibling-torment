@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Tormentt. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+# Sibling Torment. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 # Tests the Linux download in a private container (rootless Podman): unpack
-# Tormentt-Linux.tar.gz as a normal user and start it. The starter installs
+# SiblingTorment-Linux.tar.gz as a normal user and start it. The starter installs
 # what is missing with the system's package manager (sudo), adds the Piper engine,
 # then the app runs its self-test on a hidden screen inside the container.
 # With a folder of Piper voices and an output folder, the installed game then speaks its first
@@ -23,15 +23,15 @@ set -e
 $PREP
 useradd -m t; echo 't ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/t
 su - t -c '
-  cd /tmp && tar xzf /dist/Tormentt-Linux.tar.gz
+  cd /tmp && tar xzf /dist/SiblingTorment-Linux.tar.gz
   Xvfb :5 -screen 0 1024x768x24 -nolisten tcp >/dev/null 2>&1 & sleep 2
   export DISPLAY=:5 NO_AT_BRIDGE=1 BP_SILENT=1 BP_SELFTEST=1 
-  dbus-run-session -- ./Tormentt/tormentt 2>&1 | grep -E \"SELFTEST|Error|error:|Installing|Installed|Piper|missing\" | grep -v Gtk-WARNING
+  dbus-run-session -- ./SiblingTorment/sibling-torment 2>&1 | grep -E \"SELFTEST|Error|error:|Installing|Installed|Piper|missing\" | grep -v Gtk-WARNING
   echo \"menu entry: \$(ls ~/.local/share/applications)\"
-  echo \"Piper: \$(~/.local/share/tormentt/piper/piper --help >/dev/null 2>&1 && echo runs || echo missing)\"
+  echo \"Piper: \$(~/.local/share/sibling-torment/piper/piper --help >/dev/null 2>&1 && echo runs || echo missing)\"
   if [ -d /voices ]; then
-    rm -rf ~/.config/tormentt; mkdir -p ~/.local/share/tormentt/voices && cp /voices/*.onnx /voices/*.onnx.json ~/.local/share/tormentt/voices/
-    BP_SILENT= BP_TEST_AUDIO=1 BP_SELFTEST_CALLS=5 BP_KEEP_WAV=/out dbus-run-session -- ~/.local/bin/tormentt 2>&1 | grep -E \"SELFTEST|fell back\"
+    rm -rf ~/.config/sibling-torment; mkdir -p ~/.local/share/sibling-torment/voices && cp /voices/*.onnx /voices/*.onnx.json ~/.local/share/sibling-torment/voices/
+    BP_SILENT= BP_TEST_AUDIO=1 BP_SELFTEST_CALLS=5 BP_KEEP_WAV=/out dbus-run-session -- ~/.local/bin/sibling-torment 2>&1 | grep -E \"SELFTEST|fell back\"
     echo \"Recordings kept: \$(ls /out | wc -l)\"
   fi
 '

@@ -1,10 +1,10 @@
 /*
- * Tormentt for Android. Shows the game (assets/www) in a WebView and connects it to
+ * Sibling Torment for Android. Shows the game (assets/www) in a WebView and connects it to
  * Android: the phone's text-to-speech voices for the characters, TalkBack, keeping the
  * screen on during a game, and the Back button. The game needs no internet.
  * Copyright (C) 2026 Carol and Josh (jhdrummer3). GNU AGPL v3 or later.
  */
-package com.carolweeks.tormentt;
+package com.carolweeks.siblingtorment;
 
 import android.app.Activity;
 import android.content.Context;
@@ -34,7 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class MainActivity extends Activity implements TextToSpeech.OnInitListener {
     // The app is served from this made-up https address so it can save settings
     // (localStorage) like a normal web page.
-    private static final String HOST = "appassets.tormentt.local";
+    private static final String HOST = "appassets.siblingtorment.local";
     private static final String START = "https://" + HOST + "/www/index.html";
 
     private WebView web;

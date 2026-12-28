@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tormentt: makes every sound as an uncompressed 24-bit, 48,000 Hz stereo WAV file,
+// Sibling Torment: makes every sound as an uncompressed 24-bit, 48,000 Hz stereo WAV file,
 // in the background, so the game never has to wait. Usage: gjs makesounds.js <sound folder> <www folder>
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 const { GLib } = imports.gi;

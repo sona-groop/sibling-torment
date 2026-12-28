@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Tormentt: the pictures, drawn with a small "pen" that the Linux app (Cairo) and the web app
+// Sibling Torment: the pictures, drawn with a small "pen" that the Linux app (Cairo) and the web app
 // (canvas) both provide: rect, circle, ring, line, poly, text.
 // Pictures are only for sighted players: everything in them is also spoken.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3). All drawings are original.
@@ -50,24 +50,26 @@ function decorate(p, hol, w, h) {
   if (hol === "christmas") { p.poly([[w * 0.92, h * 0.35], [w * 0.99, h * 0.8], [w * 0.85, h * 0.8]], GREEN); p.circle(w * 0.92, h * 0.34, 7 * s, GOLD); }
 }
 function person(p, id, x, fy, s, look) {
-  var col = { alice: [0.62, 0.36, 0.86], amy: [0.1, 0.68, 0.66], samual: [0.95, 0.55, 0.15], grandma: [0.8, 0.3, 0.45], uncle: [0.25, 0.45, 0.3] }[id] || [0.5, 0.5, 0.5], tall = id === "samual" || id === "uncle" ? 1.15 : 1;
+  var col = { alice: [0.62, 0.36, 0.86], amy: [0.1, 0.68, 0.66], samual: [0.95, 0.55, 0.15], grandma: [0.8, 0.3, 0.45], uncle: [0.25, 0.45, 0.3], mom: [0.2, 0.5, 0.85] }[id] || [0.5, 0.5, 0.5], tall = id === "samual" || id === "uncle" ? 1.15 : 1;
   var hy = fy - 170 * s * tall;
   p.rect(x - 9 * s, fy - 70 * s * tall, 7 * s, 70 * s * tall, [0.2, 0.25, 0.45]); p.rect(x + 2 * s, fy - 70 * s * tall, 7 * s, 70 * s * tall, [0.2, 0.25, 0.45]);
   p.rect(x - 20 * s, hy + 22 * s, 40 * s, 82 * s * tall, col);
   p.circle(x, hy, 22 * s, SKIN);
   if (id === "samual") { p.rect(x - 18 * s, hy - 6 * s, 36 * s, 10 * s, INK); p.line(x + 22 * s, hy + 60 * s, x + 50 * s, fy, WHITE, 4 * s); p.line(x + 46 * s, fy - 14 * s, x + 50 * s, fy, RED, 4 * s); p.rect(x - 22 * s, hy - 24 * s, 44 * s, 10 * s, [0.35, 0.2, 0.1]); }
-  else if (id === "grandma" || id === "uncle") { p.circle(x - 6 * s, hy - 3 * s, 3 * s, INK); p.circle(x + 6 * s, hy - 3 * s, 3 * s, INK); if (id === "grandma") { p.circle(x, hy - 22 * s, 14 * s, [0.85, 0.85, 0.9]); p.ring(x - 7 * s, hy - 3 * s, 6 * s, INK, 1.5); p.ring(x + 7 * s, hy - 3 * s, 6 * s, INK, 1.5); } else { p.rect(x - 22 * s, hy - 24 * s, 44 * s, 8 * s, [0.3, 0.3, 0.3]); p.rect(x - 10 * s, hy + 8 * s, 20 * s, 6 * s, [0.35, 0.2, 0.1]); } }
+  else if (id === "grandma" || id === "uncle" || id === "mom") { p.circle(x - 6 * s, hy - 3 * s, 3 * s, INK); p.circle(x + 6 * s, hy - 3 * s, 3 * s, INK); if (id === "mom") { p.rect(x - 24 * s, hy - 22 * s, 48 * s, 14 * s, [0.5, 0.3, 0.15]); p.circle(x - 26 * s, hy + 4 * s, 10 * s, [0.5, 0.3, 0.15]); p.circle(x + 26 * s, hy + 4 * s, 10 * s, [0.5, 0.3, 0.15]); } else if (id === "grandma") { p.circle(x, hy - 22 * s, 14 * s, [0.85, 0.85, 0.9]); p.ring(x - 7 * s, hy - 3 * s, 6 * s, INK, 1.5); p.ring(x + 7 * s, hy - 3 * s, 6 * s, INK, 1.5); } else { p.rect(x - 22 * s, hy - 24 * s, 44 * s, 8 * s, [0.3, 0.3, 0.3]); p.rect(x - 10 * s, hy + 8 * s, 20 * s, 6 * s, [0.35, 0.2, 0.1]); } }
   else { p.circle(x - 6 * s, hy - 3 * s, 3 * s, INK); p.circle(x + 6 * s, hy - 3 * s, 3 * s, INK); p.rect(x - 24 * s, hy - 22 * s, 48 * s, 12 * s, id === "alice" ? [0.85, 0.65, 0.2] : [0.45, 0.25, 0.1]); p.circle(x + (id === "alice" ? 26 : -26) * s, hy - 6 * s, 9 * s, id === "alice" ? [0.85, 0.65, 0.2] : [0.45, 0.25, 0.1]); }
   if (look) { p.ring(x, hy - 50 * s, 12 * s, GOLD, 3); p.circle(x, hy - 50 * s, 5 * s, INK); }
-  p.text({ samual: "Samual", alice: "Alice", amy: "Amy", grandma: "Grandma Rose", uncle: "Uncle Rex" }[id] || "", x, fy + 22 * s, 18 * s, WHITE, "center");
+  p.text({ samual: "Samuel", alice: "Alice", amy: "Amy", grandma: "Grandma Rose", uncle: "Uncle Rex", mom: "Mom" }[id] || "", x, fy + 22 * s, 18 * s, WHITE, "center");
 }
 function bar(p, x, y, w, label, v, c, s) { p.text(label, x, y - 6 * s, 16 * s, WHITE); p.rect(x, y, w, 14 * s, [0.15, 0.15, 0.2]); p.rect(x, y, w * Math.max(0, Math.min(1, v)), 14 * s, c); }
 function scene(p, sc, w, h, contrast) {
   if (!sc) return;
   var look = LOOK[sc.type] || LOOK.bedroom, s = h / 480, fy = h * 0.82;
+  if (sc.night && !contrast) { var dim = function (c) { return [c[0] * 0.3, c[1] * 0.3, c[2] * 0.45]; }; look = { wall: dim(look.wall), floor: dim(look.floor) }; }
   p.rect(0, 0, w, h, contrast ? [0, 0, 0] : look.wall); p.rect(0, fy, w, h - fy, contrast ? [0.15, 0.15, 0.15] : look.floor);
   if (!contrast) furniture(p, sc.type, w, h, fy);
   decorate(p, sc.holiday, w, h);
+  if (sc.night) { p.circle(w * 0.9, h * 0.15, 26 * s, [1, 1, 0.85]); p.circle(w * 0.9 + 10 * s, h * 0.15 - 6 * s, 22 * s, contrast ? [0, 0, 0] : look.wall); }
   var L = sc.live;
   sc.people.forEach(function (pp, i) { person(p, pp.id, w * pp.x, fy, s, L && i > 0 && L.look); });
   p.rect(0, 0, w, 34 * s, [0, 0, 0]); p.text(sc.name, 12 * s, 24 * s, 20 * s, contrast ? [1, 0.87, 0] : WHITE);
