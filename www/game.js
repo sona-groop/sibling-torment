@@ -16,7 +16,7 @@
 // G.pv changes whenever the page changes. G.dirty is true when the store should be saved.
 "use strict";
 var TM = (function () {
-var D = TMD, VERSION = "2.1.0", NAME = "Sibling Torment", LEVELS = 2000;
+var D = TMD, VERSION = "2.1.1", NAME = "Sibling Torment", LEVELS = 2000;
 var ROOM = {}; D.ROOMS.forEach(function (r) { ROOM[r.id] = r; });
 var HOL = {}; D.HOLIDAYS.forEach(function (h) { HOL[h.id] = h; });
 
