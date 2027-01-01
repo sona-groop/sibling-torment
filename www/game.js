@@ -16,7 +16,7 @@
 // G.pv changes whenever the page changes. G.dirty is true when the store should be saved.
 "use strict";
 var TM = (function () {
-var D = TMD, VERSION = "2.1.2", NAME = "Sibling Torment", LEVELS = 2000;
+var D = TMD, VERSION = "2.1.3", NAME = "Sibling Torment", LEVELS = 2000;
 var ROOM = {}; D.ROOMS.forEach(function (r) { ROOM[r.id] = r; });
 var HOL = {}; D.HOLIDAYS.forEach(function (h) { HOL[h.id] = h; });
 
@@ -265,14 +265,13 @@ function bookById(id) { return D.BOOKS.filter(function (b) { return b.id === id;
 
 // ---- Daily goals ------------------------------------------------------------------------------------------------------
 function ensureDaily(G) {
-  var P = G.P, d = today(G); if (!P || (P.daily && P.daily.date === d)) return;
-  var r = makeRng(hash(d + P.id)), c = Math.floor((P.unlocked - 1) / 15), tool = r.pick(toolsFor(c));
-  var pool = [["missions", "Finish 2 missions", 2], ["pranks", "Pull off 3 pranks", 3], ["tool:" + tool, "Prank someone with " + D.TOOLS[tool].name, 1],
-    ["lab", "Make 2 things in the science lab", 2], ["tease", "Win a tease-off", 1], ["books", "Read 2 books in the library", 2], ["rooms", "Visit 12 different rooms", 12],
-    ["points", "Earn 600 mischief points", 600], ["stealth", "Finish a prank before anyone gets even a little suspicious", 1], ["lesson", "Pass a lesson with " + D.TEACHERS[side(P)].name, 1], ["door", "Buy something from a robot at the front door", 1], ["coins", "Earn 30 coins doing jobs for robots", 30],
-    ["defend", "Catch someone sneaking into your room while you sleep", 1]];
+  var P = G.P, d = today(G); if (!P || (P.daily && P.daily.date === d && (P.daily.easy || P.daily.goals.some(function (g) { return g.have; })))) return;   // old, harder goals that nobody began are changed
+  // Easy ones: each can be done in a few minutes.
+  var r = makeRng(hash(d + P.id));
+  var pool = [["missions", "Finish a mission", 1], ["pranks", "Pull off a prank", 1], ["tease", "Win a tease-off", 1], ["books", "Read a book in the library", 1], ["rooms", "Visit 4 different rooms", 4],
+    ["points", "Earn 100 mischief points", 100], ["coins", "Earn 5 coins doing jobs for robots", 5]];
   if (P.holiday !== "none") pool.push(["holiday", "Use a holiday surprise from the decorations", 1]);
-  P.daily = { date: d, rooms: {}, goals: r.shuffle(pool).slice(0, 3).map(function (x) { return { id: x[0], text: x[1], need: x[2], have: 0, done: false }; }), all: false };
+  P.daily = { date: d, easy: true, rooms: {}, goals: r.shuffle(pool).slice(0, 3).map(function (x) { return { id: x[0], text: x[1], need: x[2], have: 0, done: false }; }), all: false };
   G.dirty = true;
 }
 function bump(G, id, amount) {
@@ -302,12 +301,11 @@ var QUEST = { points: 300, coins: 40, week: 100 };
 function questTitle(P) { return "The Daily Quest: " + P.quest.name; }
 function parkQuest(P) { if (P.lv && P.lv.quest) { P.quest.lv = P.lv; P.lv = P.quest.held || null; P.quest.held = null; } }
 function ensureQuest(G) {
-  var P = G.P, d = today(G); if (P.quest && (P.quest.date === d || (P.lv && P.lv.quest))) return P.quest;
-  var r = makeRng(hash("quest " + d)), old = P.quest || {}, tool = r.pick(TOOL_ORDER), recipe = r.pick(RECIPE_ORDER), book = D.BOOKS.filter(function (b) { return b.teaches === recipe; })[0];
-  var first = r.pick([{ type: "tool", tool: tool }, { type: "cat", cat: r.pick(catsFor(99)) }, { type: "combo", count: 2 }]);
-  var second = r.pick([{ type: "lab", recipe: recipe }, { type: "book", recipe: recipe, book: book.id }, { type: "tool", tool: r.pick(TOOL_ORDER.filter(function (x) { return x !== tool; })) }]);
-  var third = r.pick([{ type: "tease", wins: 1 }, { type: "defend" }]);
-  P.quest = { date: d, name: D.QUEST_NAMES[Math.round(Date.parse(d + "T00:00:00Z") / 864e5) % D.QUEST_NAMES.length], parts: [first, second, third], at: 0, done: false, lv: null, held: null, streak: old.streak || 0, last: old.last || "", total: old.total || 0 };
+  var P = G.P, d = today(G); if (P.quest && ((P.quest.date === d && (P.quest.easy || P.quest.done || P.quest.at || P.quest.lv)) || (P.lv && P.lv.quest))) return P.quest;
+  // Easy: two pranks, each with anything of one kind, and then a tease-off or a night.
+  var r = makeRng(hash("quest " + d)), old = P.quest || {}, cats = r.shuffle(catsFor(99));
+  var first = { type: "cat", cat: cats[0] }, second = { type: "cat", cat: cats[1] }, third = r.pick([{ type: "tease", wins: 1 }, { type: "defend" }]);
+  P.quest = { date: d, easy: true, name: D.QUEST_NAMES[Math.round(Date.parse(d + "T00:00:00Z") / 864e5) % D.QUEST_NAMES.length], parts: [first, second, third], at: 0, done: false, lv: null, held: null, streak: old.streak || 0, last: old.last || "", total: old.total || 0 };
   G.dirty = true; return P.quest;
 }
 function dayBefore(d) { return new Date(Date.parse(d + "T00:00:00Z") - 864e5).toISOString().slice(0, 10); }

@@ -29,8 +29,8 @@ Public License, version 3 or later (see LICENSE).
 
 ## The Daily Quest
 
-Press Q on the home page. Every day brings a new quest in three parts: pranks, a lab creation or a
-book, then a tease-off or a night of catching your sibling. Finishing it gives 300 points, 40 coins
+Press Q on the home page. Every day brings a new, easy quest in three parts: two pranks,
+then a tease-off or a night of catching your sibling. Finishing it gives 300 points, 40 coins
 and a surprise, and every seventh day in a row gives 100 more coins. The quest keeps your place all
 day, and the mission you were in waits for you. On Easy it has the Next step button too.
 

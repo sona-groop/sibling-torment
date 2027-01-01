@@ -454,6 +454,7 @@ class Win {
   }
   onFocus(w) {
     if (!w || this.quiet || !this.S.speech || !this.S.speakMenus || (this.view && this.view.live)) return;
+    w = w.get_ancestor(Gtk.ComboBoxText) || w;   // in a list, GTK gives the focus to a nameless button inside it
     const acc = w.get_accessible(); let t = acc ? Atk.Object.prototype.get_name.call(acc) || "" : "";
     if (w instanceof Gtk.CheckButton) t += w.get_active() ? ", on" : ", off";
     if (w instanceof Gtk.ComboBoxText) t += ", " + (w.get_active_text() || "");
